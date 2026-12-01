@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@null"
-        android:scaleType="fitXY" />
+        android:scaleType="fitCenter" />
 
     <!-- Tap zones: left = previous, center = settings, right = next (configurable in the app) -->
     <LinearLayout
