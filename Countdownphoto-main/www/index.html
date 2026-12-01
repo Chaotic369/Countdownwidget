@@ -609,6 +609,15 @@ body::after { animation: none !important; filter: saturate(1.7) blur(46px) hue-r
 :root[data-ui="dark"] .sd-l .si.on { background: #2e2e35 !important; }
 :root[data-ui="dark"] .sd-c, :root[data-ui="dark"] .sd-ca, :root[data-ui="dark"] .sd-new button { background: #1d1d22 !important; color: #eceef0 !important; }
 :root .sd-new button:hover { background: var(--accent) !important; color: var(--accent-fg) !important; }
+/* cropper: readable, wrapping bottom buttons */
+.cr-ov { height: 100vh; height: 100dvh; }
+.cr-ov .cr-f { padding: 10px 14px calc(18px + env(safe-area-inset-bottom, 0px)); }
+.cr-ov .cr-q { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; overflow: visible; }
+.cr-ov .chip { flex: none; background: rgba(255, 255, 255, 0.14); color: #ffffff; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 9px 16px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.cr-ov .chip:hover { background: rgba(255, 255, 255, 0.24); }
+.cr-ov .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+.cr-ov .cr-h button { background: transparent; color: #ffffff; box-shadow: none; }
+.cr-ov .cr-h button.cr-ok { background: var(--accent); color: var(--accent-fg); }
 /* smooth glass buttons */
 :root .sd-iog .sd-io, :root .sd-iog .sd-io:hover, :root .sd-iog .sd-io:active, :root[data-ui="dark"] .sd-iog .sd-io, :root[data-ui="dark"] .sd-iog .sd-io:hover { background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .sd-plus, .sd-c, .sd-ca, .sd-new button, .sd-f { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.45); transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease, color 0.2s ease; }
