@@ -664,8 +664,13 @@ object WidgetRenderer {
         val shadow = cfg.bool("shadow", true)
         val margin = if (shadow) 3f * d else 0f
                 val s = 1f
-                val cw = aw - 2 * margin
-                val chh = ah - 2 * margin
+                val shp = cfg.str("shape", "fill")
+                                val availW = aw - 2 * margin
+                                val availH = ah - 2 * margin
+                                val ar = wDp.toFloat() / max(1, hDp).toFloat()
+                                val tooWide = availW / availH > ar
+                                val cw = if (shp == "fill") availW else if (tooWide) availH * ar else availW
+                                val chh = if (shp == "fill") availH else if (tooWide) availH else availW / ar
         val left = (aw - cw) / 2f
         val top = (ah - chh) / 2f
         val rect = RectF(left, top, left + cw, top + chh)

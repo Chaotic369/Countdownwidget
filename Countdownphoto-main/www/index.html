@@ -1342,7 +1342,7 @@ body::after { animation: none !important; filter: saturate(1.7) blur(46px) hue-r
   function mkPhoto() {
     return { id: nid++, type: 'photo', label: 'Photos', photos: [], idx: 0, last: Date.now(), paused: false,
       auto: true, interval: 5, shuffle: false, loop: true, trans: 'fade',
-      width: 260, height: 260, fit: 'cover', radius: 28, opacity: 100, pad: 0, bg: '#ffffff', border: false, borderColor: '#ffffff', shadow: true,
+      width: 260, height: 260, shape: 'square', fit: 'cover', radius: 28, opacity: 100, pad: 0, bg: '#ffffff', border: false, borderColor: '#ffffff', shadow: true,
       brightness: 100, gray: 0, tap: 'zones', lp: 'menu', lpTime: 550,
       mEdit: true, mNext: true, mPrev: true, mShuffle: true, mPause: true, mView: true, mRemove: true, appWidgetId: 0 };
   }
@@ -1406,7 +1406,8 @@ body::after { animation: none !important; filter: saturate(1.7) blur(46px) hue-r
       ov.innerHTML = '<div class="cr-h"><button type="button" data-cr="cancel">Cancel</button><b>Crop</b><button type="button" class="cr-ok" data-cr="ok">Done</button></div>' +
         '<div class="cr-s"><div class="cr-b"><img class="cr-i" alt="" draggable="false"><div class="cr-r"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>' +
         '<div class="cr-f"><div class="cr-q">' + RS.map(function (x) { return '<button type="button" class="chip" data-crr="' + x[1] + '" aria-pressed="' + (x[1] === 'free') + '">' + x[0] + '</button>'; }).join('') +
-        '<button type="button" class="chip" data-cr="reset">Reset</button></div></div>';
+        '<button type="button" class="chip" data-cr="rotl" aria-label="Rotate left">⟲ Left</button><button type="button" class="chip" data-cr="rotr" aria-label="Rotate right">⟳ Right</button>' +
+                '<button type="button" class="chip" data-cr="reset">Reset</button></div></div>';
       var img = ov.querySelector('.cr-i'), box = ov.querySelector('.cr-b'), rect = ov.querySelector('.cr-r'), stage = ov.querySelector('.cr-s');
       var st = { x: 0, y: 0, w: 0, h: 0, dw: 0, dh: 0, nw: 0, nh: 0, r: 0 }, drag = null;
       function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -1420,7 +1421,47 @@ body::after { animation: none !important; filter: saturate(1.7) blur(46px) hue-r
         if (nw > st.dw) { nw = st.dw; nh = nw / r; }
         st.w = nw; st.h = nh; st.x = clamp(cx - nw / 2, 0, st.dw - nw); st.y = clamp(cy - nh / 2, 0, st.dh - nh); draw();
       }
-      img.onload = function () {
+      var rotBusy = false;
+            function rotate(deg) {
+              if (rotBusy || !st.nw || !st.dw) return;
+              rotBusy = true;
+              var c0 = { x: st.x / st.dw, y: st.y / st.dh, w: st.w / st.dw, h: st.h / st.dh }, c1, data, g;
+              if (deg > 0) c1 = { x: 1 - c0.y - c0.h, y: c0.x, w: c0.h, h: c0.w };
+              else c1 = { x: c0.y, y: 1 - c0.x - c0.w, w: c0.h, h: c0.w };
+              var k = Math.min(1, 2400 / Math.max(st.nw, st.nh)), cv = document.createElement('canvas');
+              cv.width = Math.round(st.nh * k); cv.height = Math.round(st.nw * k);
+              try {
+                g = cv.getContext('2d');
+                g.translate(cv.width / 2, cv.height / 2);
+                g.rotate(deg * Math.PI / 180);
+                g.drawImage(img, -st.nw * k / 2, -st.nh * k / 2, st.nw * k, st.nh * k);
+                data = cv.toDataURL('image/jpeg', 0.92);
+              } catch (err) { rotBusy = false; tkToast('Could not rotate this photo'); return; }
+              function finish() {
+                p.nw = cv.width; p.nh = cv.height;
+                if (c1.w >= 0.999 && c1.h >= 0.999) delete p.crop; else p.crop = c1;
+                st.r = 0;
+                ov.querySelectorAll('[data-crr]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.crr === 'free')); });
+                rotBusy = false;
+                renderWidgets(); renderPanel();
+                img.src = p.url;
+              }
+              if (native) {
+                WB.savePhoto(w.id, data.split(',')[1], p.name || 'photo.jpg').then(function (r) {
+                  if (!r) throw new Error('save failed');
+                  var oldF = { path: p.path };
+                  p.path = r.path;
+                  p.url = r.url || ((window.Capacitor && Capacitor.convertFileSrc) ? Capacitor.convertFileSrc(r.path) : 'file://' + r.path);
+                  dropFile(oldF);
+                  finish();
+                }).catch(function () { rotBusy = false; tkToast('Could not rotate this photo'); });
+              } else {
+                try { URL.revokeObjectURL(p.url); } catch (err) { }
+                p.url = data;
+                finish();
+              }
+            }
+            img.onload = function () {
         st.nw = img.naturalWidth; st.nh = img.naturalHeight;
         if (!st.nw || !st.nh) return;
         var k = Math.min((stage.clientWidth - 32) / st.nw, (stage.clientHeight - 16) / st.nh);
@@ -1453,6 +1494,7 @@ body::after { animation: none !important; filter: saturate(1.7) blur(46px) hue-r
         var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
         var a = b.dataset.cr, r = b.dataset.crr;
         if (a === 'cancel') { ov.remove(); return; }
+                if (a === 'rotl' || a === 'rotr') { rotate(a === 'rotr' ? 90 : -90); return; }
         if (a === 'ok') {
           if (st.dw) {
             if (st.w >= st.dw - 1 && st.h >= st.dh - 1) delete p.crop;
@@ -1745,7 +1787,10 @@ body::after { animation: none !important; filter: saturate(1.7) blur(46px) hue-r
         o += rng('interval', 'Interval between photos', 2, 120, 1, 's').replace('<input', '<input' + (w.auto ? '' : ' disabled'));
       } else if (S.tab === 'style') {
         o += sh('Size');
-        o += rng('width', 'Width', 120, 420, 1, 'px');
+        o += '<div class="f"><span class="lb">Widget shape</span><div class="row">' + [['fill', 'Fill'], ['portrait', 'Portrait'], ['landscape', 'Landscape'], ['square', 'Square']].map(function (s) {
+                  return '<button type="button" class="chip" data-shape="' + s[0] + '" aria-pressed="' + ((w.shape || 'fill') === s[0]) + '">' + s[1] + '</button>';
+                }).join('') + '</div></div>';
+                o += rng('width', 'Width', 120, 420, 1, 'px');
         o += rng('height', 'Height', 120, 520, 1, 'px');
         o += opts('fit', 'Photo fit', [['cover', 'Fill'], ['contain', 'Fit'], ['fill', 'Stretch']]);
         o += sh('Shape');
@@ -2162,7 +2207,8 @@ body::after { animation: none !important; filter: saturate(1.7) blur(46px) hue-r
     if (b.dataset.dd) { S.dd = !S.dd; renderPanel('#c-font'); return; }
     if (b.dataset.font) { w.font = b.dataset.font; S.dd = false; renderWidgets(); renderPanel('#c-font'); return; }
     if (b.dataset.color) { var cv = b.dataset.color.split(':'); w[cv[0]] = cv[1]; if (S.cp === cv[0]) S.hsv = hex2hsv(cv[1]); renderWidgets(); renderPanel(q); return; }
-    if (b.dataset.set) { var kv = b.dataset.set.split(':'); w[kv[0]] = kv[1]; renderWidgets(); renderPanel(q); return; }
+    if (b.dataset.shape) { var shs = { portrait: [210, 280], landscape: [280, 210], square: [260, 260] }[b.dataset.shape]; w.shape = b.dataset.shape; if (shs) { w.width = shs[0]; w.height = shs[1]; } renderWidgets(); renderPanel(q); return; }
+        if (b.dataset.set) { var kv = b.dataset.set.split(':'); w[kv[0]] = kv[1]; renderWidgets(); renderPanel(q); return; }
     if (b.dataset.unit) {
       var k = b.dataset.unit, on = Object.keys(w.units).filter(function (x) { return w.units[x]; });
       if (w.units[k] && on.length < 2) return;
