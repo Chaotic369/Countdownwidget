@@ -643,7 +643,7 @@ object WidgetRenderer {
         val wDp = cfg.int("width", 260)
         val hDp = cfg.int("height", 260)
         val shadow = cfg.bool("shadow", true)
-        val margin = if (shadow) 6f * d else 0f
+        val margin = if (shadow) 3f * d else 0f
                 val s = 1f
                 val cw = aw - 2 * margin
                 val chh = ah - 2 * margin
@@ -658,7 +658,7 @@ object WidgetRenderer {
         if (pad > 0f || shadow) {
                     val bgP = Paint(Paint.ANTI_ALIAS_FLAG)
                     bgP.color = if (pad > 0f) col(cfg.str("bg", "#ffffff")) else Color.BLACK
-                    if (shadow) bgP.setShadowLayer(12f * d, 0f, 6f * d, Color.argb(89, 0, 0, 0))
+                    if (shadow) bgP.setShadowLayer(6f * d, 0f, 3f * d, Color.argb(70, 0, 0, 0))
                     c.drawRoundRect(rect, rad, rad, bgP)
                     if (pad <= 0f) {
                         // keep only the shadow, no black fill behind the photo
