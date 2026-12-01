@@ -676,8 +676,8 @@ html:has(body.side-open) { overflow: hidden !important; }
 
   var nid = 1;
   function mkText() {
-    return { id: nid++, type: 'text', text: 'Make today quietly good.', font: 'Fraunces', size: 34, weight: 500, italic: true, color: '#ffffff', align: 'center', spacing: 0,
-      bgOn: true, bg: '#000000', bgOpacity: 30, blur: 14, radius: 24, pad: 22, border: false, borderColor: '#ffffff', appWidgetId: 0 };
+    return { id: nid++, type: 'text', text: 'Make today quietly good.', font: 'Fraunces', size: 34, weight: 500, italic: true, color: '#1c1c1c', align: 'center', spacing: 0,
+          bgOn: true, bg: '#ffffff', bgOpacity: 100, blur: 0, radius: 24, pad: 22, border: false, borderColor: '#e8e8e8', appWidgetId: 0 };
   }
   function mkCount() {
     return { id: nid++, type: 'count', label: 'New Year 2027', showTitle: true, target: '2027-01-01T00:00',
@@ -701,8 +701,8 @@ html:has(body.side-open) { overflow: hidden !important; }
       return { id: nid++, type: 'tasks', label: 'To-do', showTitle: true,
         lists: ['To-do'], ls: 0, rNotify: true, rSound: true, rVib: true, rLead: '0', dRem: false, dDate: '', dTime: '', dRep: 'none',
                 items: [{ i: 1, t: 'Plan the week', d: false, l: 0, rem: false }, { i: 2, t: 'Drink water', d: true, l: 0, rem: false }, { i: 3, t: 'Call a friend', d: false, l: 0, rem: false }],
-        font: 'Instrument Sans', size: 18, weight: 500, italic: false, color: '#ffffff', spacing: 0, align: 'left', width: 240, strike: true, hideDone: false,
-        bgOn: true, bg: '#000000', bgOpacity: 40, blur: 14, radius: 24, pad: 18, border: false, borderColor: '#ffffff', appWidgetId: 0 };
+        font: 'Instrument Sans', size: 18, weight: 500, italic: false, color: '#1c1c1c', spacing: 0, align: 'left', width: 240, strike: true, hideDone: false,
+                bgOn: true, bg: '#ffffff', bgOpacity: 100, blur: 0, radius: 24, pad: 18, border: false, borderColor: '#e8e8e8', appWidgetId: 0 };
     }
     function tkp(n) { return ('0' + n).slice(-2); }
         function tkDay(d) { return d.getFullYear() + '-' + tkp(d.getMonth() + 1) + '-' + tkp(d.getDate()); }
