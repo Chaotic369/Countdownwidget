@@ -573,6 +573,11 @@ body::before { content: ""; position: fixed; inset: -15%; z-index: -1; pointer-e
 :root[data-ui="dark"] .sd-f { background: rgba(255, 255, 255, 0.08); }
 /* glass sidebar header */
 .sd-h, :root[data-ui="dark"] .sd-h { background: transparent !important; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; padding: 6px 0 16px; box-shadow: none; }
+/* photo thumbnails: no clipped selection, tidy remove button */
+.pg { padding: 4px; overflow: visible; }
+.pt, .pt.on { outline: none; box-shadow: none; }
+.pt.on .pt-b { box-shadow: inset 0 0 0 3px var(--accent); }
+.pt-x { top: 6px; right: 6px; width: 22px; height: 22px; font-size: 14px; line-height: 1; padding: 0; display: grid; place-items: center; }
 /* smooth glass buttons */
 :root .sd-iog .sd-io, :root .sd-iog .sd-io:hover, :root .sd-iog .sd-io:active, :root[data-ui="dark"] .sd-iog .sd-io, :root[data-ui="dark"] .sd-iog .sd-io:hover { background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .sd-plus, .sd-c, .sd-ca, .sd-new button, .sd-f { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.45); transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease, color 0.2s ease; }
