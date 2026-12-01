@@ -113,13 +113,14 @@ object WidgetRenderer {
         layout = build(tw)
         val cw = tw + 2 * pad
         val ch = layout.height + 2 * pad
-        val s = min(1f, min(aw / cw, ah / ch))
-        c.save()
-        c.translate((aw - cw * s) / 2f, (ah - ch * s) / 2f)
-        c.scale(s, s)
-        drawCard(c, cw, ch, cfg, d)
-        c.translate(pad, pad)
-        layout.draw(c)
+                val s = min(aw / cw, ah / ch)
+                c.save()
+                c.scale(s, s)
+                val fw = aw / s
+                val fh = ah / s
+                drawCard(c, fw, fh, cfg, d)
+                c.translate((fw - cw) / 2f + pad, (fh - ch) / 2f + pad)
+                layout.draw(c)
         c.restore()
     }
 
@@ -183,11 +184,11 @@ object WidgetRenderer {
             val align = cfg.str("align", "left")
             val strike = cfg.bool("strike", true)
             val showDet = cfg.bool("showDet", true)
-            val cardW = min(aw.toFloat(), (cfg.int("width", 240) + 2 * cfg.int("pad", 18)) * d)
+            val cardW = aw.toFloat()
                         val offX = (aw - cardW) / 2f
                         val contentW = max(40f, cardW - 2 * g.pad)
                         val endY = if (g.rows.isEmpty() && g.more == 0) g.firstTop + g.rowH else g.moreTop + (if (g.more > 0) sz * 1.4f else 0f)
-                        val cardH = min(ah.toFloat(), endY + g.pad)
+                        val cardH = ah.toFloat()
 
             val txt = TextPaint(Paint.ANTI_ALIAS_FLAG)
             txt.typeface = FontLoader.get(ctx, fontName, cfg.int("weight", 500), italic)
@@ -450,13 +451,14 @@ object WidgetRenderer {
         val contentH = titleBlock + rowH
         val cw = contentW + 2 * pad
         val ch = contentH + 2 * pad
-        val s = min(1f, min(aw / cw, ah / ch))
+                val s = min(aw / cw, ah / ch)
 
-        c.save()
-        c.translate((aw - cw * s) / 2f, (ah - ch * s) / 2f)
-        c.scale(s, s)
-        drawCard(c, cw, ch, cfg, d)
-        c.translate(pad, pad)
+                c.save()
+                c.scale(s, s)
+                val fw = aw / s
+                val fh = ah / s
+                drawCard(c, fw, fh, cfg, d)
+                c.translate((fw - cw) / 2f + pad, (fh - ch) / 2f + pad)
 
         if (title.isNotEmpty()) {
             c.drawText(title, (contentW - titleW) / 2f, -tp.fontMetrics.ascent, tp)
@@ -555,13 +557,14 @@ object WidgetRenderer {
             val contentW = max(rowW, titleW)
             val cw = contentW + 2 * pad
             val chH = titleBlock + sz + 2 * pad
-            val s = min(1f, min(aw / cw, ah / chH))
+                        val s = min(aw / cw, ah / chH)
 
-            c.save()
-            c.translate((aw - cw * s) / 2f, (ah - chH * s) / 2f)
-            c.scale(s, s)
-            drawCard(c, cw, chH, cfg, d)
-            c.translate(pad, pad)
+                        c.save()
+                        c.scale(s, s)
+                        val fw = aw / s
+                        val fh = ah / s
+                        drawCard(c, fw, fh, cfg, d)
+                        c.translate((fw - cw) / 2f + pad, (fh - chH) / 2f + pad)
 
             if (title.isNotEmpty()) {
                 c.drawText(title, (contentW - titleW) / 2f, -tp.fontMetrics.ascent, tp)
