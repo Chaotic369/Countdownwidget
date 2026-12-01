@@ -14,6 +14,7 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
+import com.countdown.widgets.data.Photo
 import com.countdown.widgets.data.PhotoStorage
 import com.countdown.widgets.data.TaskItem
 import com.countdown.widgets.data.WidgetConfig
@@ -157,8 +158,26 @@ object WidgetRenderer {
             val title = if (cfg.bool("showTitle", true)) cfg.str("label") else ""
             val subT = cfg.str("sub")
             val tl = if (title.isEmpty()) null else lay(title, head, 1)
-            val s
-        const val TASK_ROWS = 24
+                        val sl = if (subT.isEmpty()) null else lay(subT, sub, 1)
+                        val bodyText = cfg.str("text")
+                        val bl = if (bodyText.isEmpty()) null else lay(bodyText, body, Int.MAX_VALUE)
+                        drawCard(c, aw.toFloat(), ah.toFloat(), cfg, d)
+                        c.save()
+                        c.clipRect(pad, pad, aw - pad, ah - pad)
+                        c.translate(pad, pad)
+                        var y = 0f
+                        for (l in listOf(tl, sl, bl)) {
+                            if (l == null) continue
+                            c.save()
+                            c.translate(0f, y)
+                            l.draw(c)
+                            c.restore()
+                            y += l.height + gap
+                        }
+                        c.restore()
+                    }
+
+                    const val TASK_ROWS = 24
 
         class TaskRow(val index: Int, val task: TaskItem, val top: Float, val h: Float)
 
