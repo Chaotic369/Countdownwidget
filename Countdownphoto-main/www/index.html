@@ -14,8 +14,8 @@
 <style>
 :root {
   --bg: #ffffff; --surface: #ffffff; --surface2: #f3f3f3; --fg: #1c1c1c; --muted: #6e6e6e;
-  --line: #e8e8e8; --accent: #3b5c46; --accent-fg: #ffffff;
-  --ui: 'Lexend Deca', system-ui, sans-serif;
+  --line: #eeeeee; --accent: #f5a524; --accent-fg: #1f1500;
+    --ui: 'Lexend Deca', system-ui, sans-serif;
   --mono: 'Lexend Deca', system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -34,7 +34,7 @@
 }
 :root[data-ui="cream"] {
   --bg: #ffffff; --surface: #ffffff; --surface2: #f3f3f3; --fg: #1c1c1c; --muted: #6e6e6e;
-  --line: #e8e8e8; --accent: #3b5c46; --accent-fg: #ffffff; color-scheme: light;
+  --line: #eeeeee; --accent: #f5a524; --accent-fg: #1f1500; color-scheme: light;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
@@ -191,7 +191,7 @@ body { -webkit-font-smoothing: antialiased; }
 .stage-bar .chip { display: inline-flex; align-items: center; }
 .wp { width: 16px; height: 16px; border-radius: 5px; margin-right: 7px; display: inline-block; border: 1px solid rgba(0, 0, 0, 0.15); }
 .wp-phone { background: radial-gradient(circle at 20% 20%, #3a5ba9, #12162a 70%); }
-.wp-moss { background: radial-gradient(circle at 20% 20%, #6f8f66, #16241b 80%); }
+.wp-moss { background: radial-gradient(circle at 20% 20%, #d9a441, #2a1d08 80%); }
 .wp-check { background: repeating-conic-gradient(#cfcfcf 0% 25%, #f5f5f5 0% 50%) 50% / 8px 8px; }
 
 .panel { border-radius: 24px; padding: 20px; gap: 18px; box-shadow: var(--shadow); }
@@ -446,7 +446,7 @@ html:has(body.side-open) { overflow: hidden !important; }
 .sd-f { margin-top: 20px; padding: 14px 0 6px; font-size: 12px; }
 /* category boxes + mini previews */
 .sd-l { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 14px; align-items: start; }
-.sd-cat { background: var(--surface); border-radius: 22px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sd-cat { background: var(--surface); box-shadow: var(--shadow); border-radius: 22px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .sd-cat .sd-g { margin: 0; padding: 2px 2px 4px; border-bottom: 0; font-size: 11.5px; }
 .sd-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
 .sd-items .sd-e { grid-column: 1 / -1; margin: 0; }
@@ -482,7 +482,7 @@ html:has(body.side-open) { overflow: hidden !important; }
 .sd { background: var(--bg); scroll-behavior: smooth; }
 .sd-h { position: sticky; top: 0; z-index: 5; margin-top: calc(-14px - env(safe-area-inset-top, 0px)); padding-top: calc(18px + env(safe-area-inset-top, 0px)); padding-bottom: 14px; background: color-mix(in srgb, var(--bg) 85%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 .sd-h b { font-size: 24px; font-weight: 700; letter-spacing: -0.03em; }
-.sd-plus { transition: transform 0.15s; }
+.sd-plus { transition: transform 0.2s ease, background 0.2s ease, opacity 0.2s ease; }
 .sd-plus:active, .sd-c:active, .sd-ca:active, .sd-cat:active { transform: scale(0.96); }
 .sd-c, .sd-ca { transition: background 0.15s, transform 0.15s; }
 .sd-c:hover, .sd-ca:hover { background: var(--line); }
@@ -503,14 +503,14 @@ html:has(body.side-open) { overflow: hidden !important; }
 .sd-cat:has(.sd-items) .sd-g { padding-bottom: 8px; }
 .sd-items { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; padding-top: 2px; }
 .sd-l .si { border-radius: 18px; padding: 7px; transition: transform 0.15s, box-shadow 0.15s; }
-.sd-l .si:hover { transform: translateY(-2px); }
+.sd-l .si:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
 
 .sp { height: 88px; border-radius: 13px; }
 .sd-l .si-w { padding: 2px 4px 4px; }
 .sd-l .si-t { font-size: 13px; font-weight: 600; }
 .sd-l .si-x, .sd-l .si.on .si-x { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: background 0.15s; }
 .sd-l .si-x:not(:disabled):hover { background: #e5484d; }
-.sd-l .si-p { background: #3ecf6e; }
+.sd-l .si-p { background: #f5a524; }
 .sd-f { position: sticky; bottom: 0; z-index: 4; width: auto !important; max-width: none; margin: 18px auto 0; padding: 9px 18px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--surface) 90%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 @keyframes sdIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .sd-cat, .sd-new { animation: none; } }
