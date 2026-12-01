@@ -558,6 +558,21 @@ html:has(body.side-open) { overflow: hidden !important; }
 .sh::after { display: none !important; }
 @media (max-width: 600px) { .sd-l > .sd-cat:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { .sd, .sd-ov { transition: none; } .pi { animation: none !important; } }
+.cr-ov { position: fixed; inset: 0; z-index: 130; display: flex; flex-direction: column; background: #000; color: #fff; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.cr-h { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; font-size: 16px; }
+.cr-h button { border: 0; background: transparent; color: #fff; font-size: 15px; padding: 8px 14px; border-radius: 999px; }
+.cr-h button.cr-ok { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.cr-s { flex: 1; min-height: 0; display: grid; place-items: center; padding: 8px 16px; }
+.cr-b { position: relative; overflow: hidden; touch-action: none; }
+.cr-i { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+.cr-r { position: absolute; border: 2px solid #fff; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.6); cursor: move; touch-action: none; }
+.cr-r i { position: absolute; width: 30px; height: 30px; }
+.cr-r i[data-h="nw"] { top: -2px; left: -2px; border-top: 4px solid #fff; border-left: 4px solid #fff; }
+.cr-r i[data-h="ne"] { top: -2px; right: -2px; border-top: 4px solid #fff; border-right: 4px solid #fff; }
+.cr-r i[data-h="sw"] { bottom: -2px; left: -2px; border-bottom: 4px solid #fff; border-left: 4px solid #fff; }
+.cr-r i[data-h="se"] { bottom: -2px; right: -2px; border-bottom: 4px solid #fff; border-right: 4px solid #fff; }
+.cr-f { padding: 12px 16px 16px; }
+.cr-q { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 </style>
 
@@ -1218,7 +1233,7 @@ html:has(body.side-open) { overflow: hidden !important; }
     if (!p) {
       h = '<div class="pe"><b>No photos yet</b><span>Add photos in the editor</span></div>';
     } else {
-      h = '<img class="pi" src="' + p.url + '" alt="" draggable="false" style="object-fit:' + w.fit + ';border-radius:' + r + 'px;filter:brightness(' + w.brightness + '%) grayscale(' + w.gray + '%)">';
+      h = photoCropHTML(p, w, r) || '<img class="pi" src="' + p.url + '" alt="" draggable="false" style="object-fit:' + w.fit + ';border-radius:' + r + 'px;filter:brightness(' + w.brightness + '%) grayscale(' + w.gray + '%)">';
       if (w.paused && w.auto && n > 1) h += '<span class="pp">Paused</span>';
     }
     el.innerHTML = h;
@@ -1248,7 +1263,92 @@ html:has(body.side-open) { overflow: hidden !important; }
     files.forEach(function (f) { w.photos.push({ url: URL.createObjectURL(f), name: f.name }); });
     w.last = Date.now(); renderWidgets(); renderPanel();
   }
-  function closePM() { var m = $('.pm'); if (m) m.remove(); }
+  function photoCropHTML(p, w, r) {
+      if (!p || !p.crop || !p.nw || !p.nh) return '';
+      var c = p.crop, cw = Math.max(0.01, c.w), ch = Math.max(0.01, c.h);
+      var bw = Math.max(10, w.width - 2 * w.pad), bh = Math.max(10, w.height - 2 * w.pad);
+      var k = Math.max(bw / (cw * p.nw), bh / (ch * p.nh));
+      return '<div class="pc" style="width:100%;height:100%;border-radius:' + r + 'px;background:url(\'' + p.url + '\') no-repeat;background-size:' + (p.nw * k) + 'px ' + (p.nh * k) + 'px;background-position:' + (bw / 2 - (c.x + cw / 2) * p.nw * k) + 'px ' + (bh / 2 - (c.y + ch / 2) * p.nh * k) + 'px;filter:brightness(' + w.brightness + '%) grayscale(' + w.gray + '%)"></div>';
+    }
+    /* ---------- photo cropper ---------- */
+    function openCrop(w, i) {
+      var p = w.photos[i]; if (!p) return;
+      var old = $('.cr-ov'); if (old) old.remove();
+      var ov = document.createElement('div'); ov.className = 'cr-ov'; ov.setAttribute('role', 'dialog');
+      var wr = Math.max(10, w.width - 2 * w.pad) / Math.max(10, w.height - 2 * w.pad);
+      var RS = [['Free', 'free'], ['Square', '1'], ['4:3', String(4 / 3)], ['3:4', String(3 / 4)], ['16:9', String(16 / 9)], ['Widget', String(wr)]];
+      ov.innerHTML = '<div class="cr-h"><button type="button" data-cr="cancel">Cancel</button><b>Crop</b><button type="button" class="cr-ok" data-cr="ok">Done</button></div>' +
+        '<div class="cr-s"><div class="cr-b"><img class="cr-i" alt="" draggable="false"><div class="cr-r"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>' +
+        '<div class="cr-f"><div class="cr-q">' + RS.map(function (x) { return '<button type="button" class="chip" data-crr="' + x[1] + '" aria-pressed="' + (x[1] === 'free') + '">' + x[0] + '</button>'; }).join('') +
+        '<button type="button" class="chip" data-cr="reset">Reset</button></div></div>';
+      var img = ov.querySelector('.cr-i'), box = ov.querySelector('.cr-b'), rect = ov.querySelector('.cr-r'), stage = ov.querySelector('.cr-s');
+      var st = { x: 0, y: 0, w: 0, h: 0, dw: 0, dh: 0, nw: 0, nh: 0, r: 0 }, drag = null;
+      function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+      function draw() { rect.style.left = st.x + 'px'; rect.style.top = st.y + 'px'; rect.style.width = st.w + 'px'; rect.style.height = st.h + 'px'; }
+      function fullRect() { st.x = 0; st.y = 0; st.w = st.dw; st.h = st.dh; }
+      function setRatio(r) {
+        st.r = r;
+        if (!r) { draw(); return; }
+        var cx = st.x + st.w / 2, cy = st.y + st.h / 2, nw = st.w, nh = nw / r;
+        if (nh > st.dh) { nh = st.dh; nw = nh * r; }
+        if (nw > st.dw) { nw = st.dw; nh = nw / r; }
+        st.w = nw; st.h = nh; st.x = clamp(cx - nw / 2, 0, st.dw - nw); st.y = clamp(cy - nh / 2, 0, st.dh - nh); draw();
+      }
+      img.onload = function () {
+        st.nw = img.naturalWidth; st.nh = img.naturalHeight;
+        if (!st.nw || !st.nh) return;
+        var k = Math.min((stage.clientWidth - 32) / st.nw, (stage.clientHeight - 16) / st.nh);
+        st.dw = st.nw * k; st.dh = st.nh * k;
+        box.style.width = st.dw + 'px'; box.style.height = st.dh + 'px';
+        if (p.crop) { st.x = p.crop.x * st.dw; st.y = p.crop.y * st.dh; st.w = p.crop.w * st.dw; st.h = p.crop.h * st.dh; } else { fullRect(); }
+        draw();
+      };
+      rect.addEventListener('pointerdown', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        try { rect.setPointerCapture(e.pointerId); } catch (err) { }
+        drag = { hd: (e.target.dataset && e.target.dataset.h) || '', px: e.clientX, py: e.clientY, x: st.x, y: st.y, w: st.w, h: st.h };
+      });
+      rect.addEventListener('pointermove', function (e) {
+        if (!drag) return;
+        var dx = e.clientX - drag.px, dy = e.clientY - drag.py, hd = drag.hd;
+        if (!hd) { st.x = clamp(drag.x + dx, 0, st.dw - st.w); st.y = clamp(drag.y + dy, 0, st.dh - st.h); draw(); return; }
+        var west = hd.indexOf('w') > -1, north = hd.indexOf('n') > -1;
+        var ax = west ? drag.x + drag.w : drag.x, ay = north ? drag.y + drag.h : drag.y;
+        var px = clamp((west ? drag.x : drag.x + drag.w) + dx, 0, st.dw), py = clamp((north ? drag.y : drag.y + drag.h) + dy, 0, st.dh);
+        var aw = west ? ax : st.dw - ax, ah = north ? ay : st.dh - ay, nw = Math.abs(px - ax), nh = Math.abs(py - ay);
+        if (st.r) { nw = Math.max(30, Math.min(nw, aw, ah * st.r)); nh = nw / st.r; }
+        else { nw = Math.max(30, Math.min(nw, aw)); nh = Math.max(30, Math.min(nh, ah)); }
+        st.w = nw; st.h = nh; st.x = west ? ax - nw : ax; st.y = north ? ay - nh : ay; draw();
+      });
+      rect.addEventListener('pointerup', function () { drag = null; });
+      rect.addEventListener('pointercancel', function () { drag = null; });
+      ov.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
+        var a = b.dataset.cr, r = b.dataset.crr;
+        if (a === 'cancel') { ov.remove(); return; }
+        if (a === 'ok') {
+          if (st.dw) {
+            if (st.w >= st.dw - 1 && st.h >= st.dh - 1) delete p.crop;
+            else p.crop = { x: st.x / st.dw, y: st.y / st.dh, w: st.w / st.dw, h: st.h / st.dh };
+            p.nw = st.nw; p.nh = st.nh;
+          }
+          ov.remove(); renderWidgets(); renderPanel(); return;
+        }
+        if (a === 'reset') {
+          st.r = 0; fullRect(); draw();
+          ov.querySelectorAll('[data-crr]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.crr === 'free')); });
+          return;
+        }
+        if (r !== undefined) {
+          setRatio(r === 'free' ? 0 : Number(r));
+          ov.querySelectorAll('[data-crr]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        }
+      });
+      document.body.appendChild(ov);
+      img.src = p.url;
+    }
+    function closePM() { var m = $('.pm'); if (m) m.remove(); }
   function closePV() { var v = $('.pv'); if (v) v.remove(); }
   function photoView(w) {
     var p = w.photos[w.idx]; if (!p) return;
@@ -1509,8 +1609,8 @@ html:has(body.side-open) { overflow: hidden !important; }
         o += '<div class="f"><div class="row"><button type="button" class="ghost" data-padd="1">Add photos</button>' + (n ? '<button type="button" class="ghost" data-pclear="1">Remove all</button>' : '') + '</div><input type="file" id="photo-file" accept="image/*" multiple hidden></div>';
         if (n) {
           o += '<div class="pg">' + w.photos.map(function (p, i) {
-            return '<div class="pt' + (i === w.idx ? ' on' : '') + '"><button type="button" class="pt-b" data-pshow="' + i + '" aria-label="Show photo ' + (i + 1) + '" style="background-image:url(\'' + p.url + '\')"></button><button type="button" class="pt-x" data-prm="' + i + '" aria-label="Remove photo ' + (i + 1) + '">×</button></div>';
-          }).join('') + '</div><p class="hint">' + n + ' photo' + (n === 1 ? '' : 's') + ' · tap one to preview it</p>';
+            return '<div class="pt' + (i === w.idx ? ' on' : '') + '"><button type="button" class="pt-b" data-pcrop="' + i + '" aria-label="Crop photo ' + (i + 1) + '" style="background-image:url(\'' + p.url + '\')"></button><button type="button" class="pt-x" data-prm="' + i + '" aria-label="Remove photo ' + (i + 1) + '">×</button></div>';
+          }).join('') + '</div><p class="hint">' + n + ' photo' + (n === 1 ? '' : 's') + ' · tap one to crop it</p>';
         } else {
           o += '<p class="hint">No photos yet. Add as many as you like.</p>';
         }
@@ -1918,7 +2018,8 @@ html:has(body.side-open) { overflow: hidden !important; }
     if (b.dataset.pin) { if (native) { WB.saveWidget(w).then(function () { WB.pinWidget(w.type, w.id); }); } return; }
     if (b.dataset.padd) { var pf = $('#photo-file'); if (pf) pf.click(); return; }
     if (b.dataset.pclear) { (w.photos || []).forEach(function (p) { try { URL.revokeObjectURL(p.url); } catch (err) { } dropFile(p); }); w.photos = []; w.idx = 0; renderWidgets(); renderPanel(); return; }
-    if (b.dataset.pshow) { w.idx = Number(b.dataset.pshow); w.last = Date.now(); renderWidgets(); renderPanel(); return; }
+    if (b.dataset.pcrop) { w.idx = Number(b.dataset.pcrop); w.last = Date.now(); renderWidgets(); renderPanel(); openCrop(w, w.idx); return; }
+        if (b.dataset.pshow) { w.idx = Number(b.dataset.pshow); w.last = Date.now(); renderWidgets(); renderPanel(); return; }
     if (b.dataset.prm) {
       var pi = Number(b.dataset.prm), gp = w.photos.splice(pi, 1)[0];
       if (gp) { try { URL.revokeObjectURL(gp.url); } catch (err) { } dropFile(gp); }

@@ -2,7 +2,7 @@ package com.countdown.widgets.data
 
 import org.json.JSONObject
 
-data class Photo(val path: String, val name: String)
+data class Photo(val path: String, val name: String, val cx: Float = 0f, val cy: Float = 0f, val cw: Float = 1f, val ch: Float = 1f)
 
 data class TaskItem(
     val text: String,
@@ -34,7 +34,12 @@ class WidgetConfig(val raw: JSONObject) {
             val a = raw.optJSONArray("photos") ?: return emptyList()
             return (0 until a.length()).map {
                 val o = a.optJSONObject(it)
-                Photo(o?.optString("path", "") ?: "", o?.optString("name", "") ?: "")
+                val cr = o?.optJSONObject("crop")
+                                Photo(o?.optString("path", "") ?: "", o?.optString("name", "") ?: "",
+                                    (cr?.optDouble("x", 0.0) ?: 0.0).toFloat().coerceIn(0f, 0.95f),
+                                    (cr?.optDouble("y", 0.0) ?: 0.0).toFloat().coerceIn(0f, 0.95f),
+                                    (cr?.optDouble("w", 1.0) ?: 1.0).toFloat().coerceIn(0.05f, 1f),
+                                    (cr?.optDouble("h", 1.0) ?: 1.0).toFloat().coerceIn(0.05f, 1f))
             }
         }
 

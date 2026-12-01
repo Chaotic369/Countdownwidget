@@ -672,7 +672,8 @@ object WidgetRenderer {
         val idx = if (photos.isEmpty()) 0 else cfg.int("idx", 0).coerceIn(0, photos.size - 1)
         val inner = RectF(rect.left + pad, rect.top + pad, rect.right - pad, rect.bottom - pad)
         val innerR = max(0f, rad - pad)
-        val bmp = if (photos.isEmpty()) null else PhotoStorage.load(photos[idx].path, inner.width().toInt(), inner.height().toInt())
+        val crop = photos.getOrNull(idx)
+                val bmp = if (crop == null) null else PhotoStorage.load(crop.path, (inner.width() / max(0.05f, crop.cw)).toInt(), (inner.height() / max(0.05f, crop.ch)).toInt())
 
         if (bmp == null) {
             val t = TextPaint(Paint.ANTI_ALIAS_FLAG)
@@ -685,9 +686,15 @@ object WidgetRenderer {
             t.textSize = 13f * d * s
             c.drawText("Add photos in the editor", rect.centerX(), rect.centerY() + 20f * d * s, t)
         } else {
-            val bw = bmp.width.toFloat()
-            val bh = bmp.height.toFloat()
-            val dst = when (cfg.str("fit", "cover")) {
+            val cp = crop ?: Photo("", "")
+                        val srcR = android.graphics.Rect(
+                            (cp.cx * bmp.width).toInt(), (cp.cy * bmp.height).toInt(),
+                            ((cp.cx + cp.cw) * bmp.width).toInt().coerceAtMost(bmp.width),
+                            ((cp.cy + cp.ch) * bmp.height).toInt().coerceAtMost(bmp.height))
+                        val cropped = cp.cw < 0.999f || cp.ch < 0.999f
+                        val bw = max(1f, srcR.width().toFloat())
+                        val bh = max(1f, srcR.height().toFloat())
+            val dst = when (if (cropped) "cover" else cfg.str("fit", "cover")) {
                 "contain" -> {
                     val k = min(inner.width() / bw, inner.height() / bh)
                     RectF(inner.centerX() - bw * k / 2, inner.centerY() - bh * k / 2, inner.centerX() + bw * k / 2, inner.centerY() + bh * k / 2)
@@ -710,7 +717,7 @@ object WidgetRenderer {
             val pp = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
             pp.colorFilter = ColorMatrixColorFilter(cm)
             val layer = c.saveLayer(inner, null)
-            c.drawBitmap(bmp, null, dst, pp)
+            c.drawBitmap(bmp, srcR, dst, pp)
             val mask = Paint(Paint.ANTI_ALIAS_FLAG)
             mask.color = Color.BLACK
             mask.xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN)
