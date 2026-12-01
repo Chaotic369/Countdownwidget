@@ -1143,7 +1143,6 @@ html:has(body.side-open) { overflow: hidden !important; }
             l.href = u; l.download = 'widgets-config.json';
             document.body.appendChild(l); l.click(); l.remove();
             setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
-            tkToast('Saved widgets-config.json');
             return true;
           } catch (err) { return false; }
         }
