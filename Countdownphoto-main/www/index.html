@@ -55,8 +55,7 @@ button { cursor: pointer; }
 /* header */
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
-.mark { width: 18px; height: 18px; border-radius: 5px; background: var(--accent); position: relative; }
-.mark::after { content: ""; position: absolute; inset: 5px; border-radius: 2px; background: var(--bg); }
+
 .tag { font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--muted); border: 1px solid var(--line); padding: 2px 7px; border-radius: 6px; }
 .themes { display: flex; margin-left: auto; gap: 4px; padding: 3px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .th { display: flex; align-items: center; gap: 7px; border: 0; background: transparent; padding: 7px 11px; border-radius: 9px; font-size: 13px; color: var(--muted); }
@@ -576,9 +575,8 @@ body::after { content: ""; position: fixed; inset: -15%; z-index: -1; pointer-ev
 body::before { animation: glowHueA 8s linear infinite, glowDrift 6s ease-in-out infinite; }
 body::after { animation: glowHueB 8s linear infinite, glowDrift 6s ease-in-out infinite reverse; }
 /* glow is driven by JS (--gh hue, --gx/--gy drift) so it always moves */
-body::before { animation: none !important; opacity: 0.95; background: radial-gradient(70% 26% at 12% 10%, rgba(255, 205, 40, 1), transparent 72%), radial-gradient(65% 26% at 50% 9%, rgba(255, 50, 40, 1), transparent 72%), radial-gradient(70% 26% at 90% 10%, rgba(255, 110, 20, 1), transparent 72%), radial-gradient(50% 16% at 70% 8%, rgba(255, 230, 70, 0.6), transparent 70%); filter: saturate(1.9) brightness(1.1) blur(30px) hue-rotate(var(--gh, 0deg)); transform: translate3d(var(--gx, 0%), var(--gy, 0%), 0) scale(1.06); }
-body::after { animation: none !important; opacity: 0.6; background: radial-gradient(40% 18% at 22% 8%, rgba(255, 220, 60, 0.9), transparent 70%), radial-gradient(40% 18% at 55% 7%, rgba(255, 60, 50, 0.9), transparent 70%), radial-gradient(40% 18% at 84% 9%, rgba(255, 140, 30, 0.9), transparent 70%); filter: saturate(2) blur(46px) hue-rotate(calc(-1 * var(--gh, 0deg))); transform: translate3d(calc(-1 * var(--gx, 0%)), calc(-1 * var(--gy, 0%)), 0) scale(1.06); }
-:root[data-ui="dark"] body::before { opacity: 1; }
+body::before { animation: none !important; filter: saturate(1.5) brightness(1.2) blur(28px) hue-rotate(var(--gh, 0deg)); transform: translate3d(var(--gx, 0%), var(--gy, 0%), 0) scale(1.06); }
+body::after { animation: none !important; filter: saturate(1.7) blur(46px) hue-rotate(calc(-1 * var(--gh, 0deg))); transform: translate3d(calc(-1 * var(--gx, 0%)), calc(-1 * var(--gy, 0%)), 0) scale(1.06); }
 .sd { background: color-mix(in srgb, var(--bg) 65%, transparent); -webkit-backdrop-filter: blur(50px) saturate(1.4); backdrop-filter: blur(50px) saturate(1.4); }
 .panel { background: color-mix(in srgb, var(--surface) 65%, transparent); -webkit-backdrop-filter: blur(40px) saturate(1.3); backdrop-filter: blur(40px) saturate(1.3); }
 .sd-cat, .sd-new { background: rgba(255, 255, 255, 0.5); -webkit-backdrop-filter: blur(36px) saturate(1.4); backdrop-filter: blur(36px) saturate(1.4); }
@@ -2214,7 +2212,7 @@ body::after { animation: none !important; opacity: 0.6; background: radial-gradi
       var t0 = Date.now(), r = document.documentElement.style;
       function glowTick() {
         var t = (Date.now() - t0) / 1000;
-        r.setProperty('--gh', (Math.sin(t / 8 * Math.PI * 2) * 22).toFixed(1) + 'deg');
+        r.setProperty('--gh', ((t / 8) * 360 % 360).toFixed(1) + 'deg');
         r.setProperty('--gx', (Math.sin(t / 6 * Math.PI * 2) * 4).toFixed(2) + '%');
         r.setProperty('--gy', (Math.cos(t / 9 * Math.PI * 2) * 2.5).toFixed(2) + '%');
       }
