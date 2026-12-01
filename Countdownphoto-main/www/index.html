@@ -1159,9 +1159,34 @@ html:has(body.side-open) { overflow: hidden !important; }
             return true;
           } catch (err) { return false; }
         }
-        function ioOpen(mode) {
+        function ioSaveAs() {
+                  var txt = JSON.stringify({
+                    app: 'countdown-widgets', v: 1,
+                    widgets: S.w.map(function (w) {
+                      var c = JSON.parse(JSON.stringify(w));
+                      c.appWidgetId = 0;
+                      if (c.photos) c.photos = [];
+                      return c;
+                    })
+                  }, null, 2), name = 'widgets-config.json';
+                  if (window.showSaveFilePicker) {
+                    window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }] })
+                      .then(function (h) { return h.createWritable().then(function (ws) { return ws.write(txt).then(function () { return ws.close(); }); }); })
+                      .catch(function (err) { if (!err || err.name !== 'AbortError') ioSave(); });
+                    return;
+                  }
+                  try {
+                    var f = new File([txt], name, { type: 'application/json' });
+                    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+                      navigator.share({ files: [f], title: name }).catch(function (err) { if (!err || err.name !== 'AbortError') ioSave(); });
+                      return;
+                    }
+                  } catch (err) { }
+                  ioSave();
+                }
+                function ioOpen(mode) {
           ioClose();
-          if (mode === 'export' && ioSave()) return;
+          if (mode === 'export') { ioSaveAs(); return; }
       var exp = mode === 'export', ov = document.createElement('div'), txt = '';
       if (exp) {
         txt = JSON.stringify({
