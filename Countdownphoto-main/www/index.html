@@ -586,6 +586,7 @@ html:has(body.side-open) { overflow: hidden !important; }
       <button type="button" data-add="photo" aria-label="Photos" title="Photos"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg></button>
             <button type="button" data-add="tasks" aria-label="Tasks" title="Tasks"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l3 3 5-6"/></svg></button>
                   <button type="button" data-add="clock" aria-label="Clock" title="Clock"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></button>
+                        <button type="button" data-add="notes" aria-label="Notes" title="Notes"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button>
     </div>
     <div class="sd-s"><div class="sd-iog"><button type="button" class="sd-io" data-io="export" aria-label="Export config" title="Export config"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4M5 14v5h14v-5"/></svg><span>Export</span></button><button type="button" class="sd-io" data-io="import" aria-label="Import config" title="Import config"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 11l4 4 4-4M5 14v5h14v-5"/></svg><span>Import</span></button></div><button type="button" class="sd-ca" id="side-ca">Collapse all</button></div>
         <div class="sd-l" id="side-list"></div>
@@ -685,7 +686,13 @@ html:has(body.side-open) { overflow: hidden !important; }
       bgOn: true, bg: '#0b0b0b', bgOpacity: 55, blur: 10, radius: 22, pad: 20, border: false, borderColor: '#ffb000', appWidgetId: 0 };
   }
 
-  function mkClock() {
+  function mkNotes() {
+      return { id: nid++, type: 'notes', label: 'Meeting Notes', showTitle: true, sub: 'Edited 2 min ago',
+        text: 'Write your own paragraphs or sentences here. Add as many lines as you like.',
+        font: 'Instrument Sans', size: 15, weight: 500, italic: false, color: '#1c1c1c', align: 'left', spacing: 0, width: 260,
+        bgOn: true, bg: '#ffffff', bgOpacity: 100, blur: 0, radius: 24, pad: 18, border: false, borderColor: '#e8e8e8', appWidgetId: 0 };
+    }
+    function mkClock() {
       return { id: nid++, type: 'clock', label: 'Clock', showTitle: false, h24: false, showSec: false, seps: true,
         font: 'seg7', size: 56, weight: 600, italic: false, color: '#ffffff',
         bgOn: true, bg: '#0b0b0b', bgOpacity: 55, blur: 10, radius: 22, pad: 20, border: false, borderColor: '#ffb000', appWidgetId: 0 };
@@ -981,7 +988,7 @@ html:has(body.side-open) { overflow: hidden !important; }
   var sideNew = false;
     var sideCol = {};
   var ICO_DEL = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  function sideName(x) { return ((x.type === 'text' ? x.text : x.label) || '').trim() || (x.type === 'text' ? 'Text' : x.type === 'photo' ? 'Photos' : x.type === 'tasks' ? 'Tasks' : x.type === 'clock' ? 'Clock' : 'Countdown'); }
+  function sideName(x) { return ((x.type === 'text' ? x.text : x.label) || '').trim() || (x.type === 'text' ? 'Text' : x.type === 'photo' ? 'Photos' : x.type === 'tasks' ? 'Tasks' : x.type === 'clock' ? 'Clock' : x.type === 'notes' ? 'Notes' : 'Countdown'); }
   function sideSub(x) {
     if (x.type === 'clock') return (x.h24 ? '24-hour' : '12-hour') + (x.showSec ? ' · seconds' : '');
         if (x.type === 'count') { var tt = parseT(x.target); return tt.d + ' ' + MON[tt.m].slice(0, 3) + ' ' + tt.y + ', ' + p2(tt.hh) + ':' + p2(tt.mm); }
@@ -998,7 +1005,8 @@ html:has(body.side-open) { overflow: hidden !important; }
       count: ico('<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>'),
       photo: ico('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/>'),
       tasks: ico('<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 12.5l3 3 5-6"/>'),
-      clock: ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>')
+      clock: ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'),
+            notes: ico('<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>')
     };
     function sidePrev(x) {
       var fam = x.font === 'seg7' ? "'Geist Mono',ui-monospace,monospace" : (FONTS[x.font] || FONTS['Instrument Sans']), c = '', st;
@@ -1011,7 +1019,9 @@ html:has(body.side-open) { overflow: hidden !important; }
         'background:' + (x.bgOn ? rgba(x.bg, x.bgOpacity / 100) : 'transparent') + ';border-radius:' + Math.min(x.radius || 0, 16) + 'px;';
       if (x.type === 'text') {
         c = esc((x.text || ' ').slice(0, 40));
-      } else if (x.type === 'count') {
+      } else if (x.type === 'notes') {
+              c = esc(((x.label ? x.label + ': ' : '') + (x.text || ' ')).slice(0, 60));
+            } else if (x.type === 'count') {
         var bd = breakdown(x), act = UNITS.filter(function (u) { return x.units[u[0]]; }).reverse().slice(0, 4);
         c = act.map(function (u) { return tkp(bd[u[0]]); }).join(':');
         st += 'letter-spacing:.04em;';
@@ -1033,9 +1043,9 @@ html:has(body.side-open) { overflow: hidden !important; }
     }
     function renderSide() {
     var host = $('#side-list'); if (!host) return;
-    var info = { text: ['Text widgets', CAT_ICO.text], count: ['Countdown widgets', CAT_ICO.count], photo: ['Photo widgets', CAT_ICO.photo], tasks: ['Task widgets', CAT_ICO.tasks], clock: ['Clock widgets', CAT_ICO.clock] };
+    var info = { text: ['Text widgets', CAT_ICO.text], count: ['Countdown widgets', CAT_ICO.count], photo: ['Photo widgets', CAT_ICO.photo], tasks: ['Task widgets', CAT_ICO.tasks], clock: ['Clock widgets', CAT_ICO.clock], notes: ['Notes widgets', CAT_ICO.notes] };
     var h = '';
-    ['text', 'count', 'photo', 'tasks', 'clock'].forEach(function (t) {
+    ['text', 'count', 'photo', 'tasks', 'clock', 'notes'].forEach(function (t) {
       var all = S.w.filter(function (x) { return x.type === t; });
             var items = all.slice()
               .sort(function (a, b) { return (b.appWidgetId ? 1 : 0) - (a.appWidgetId ? 1 : 0) || b.id - a.id; });
@@ -1065,13 +1075,13 @@ html:has(body.side-open) { overflow: hidden !important; }
         if (ca && !ca._b) {
           ca._b = 1;
           ca.addEventListener('click', function () {
-            var ks = ['text', 'count', 'photo', 'tasks', 'clock'], anyOpen = ks.some(function (k) { return !sideCol[k]; });
+            var ks = ['text', 'count', 'photo', 'tasks', 'clock', 'notes'], anyOpen = ks.some(function (k) { return !sideCol[k]; });
             ks.forEach(function (k) { sideCol[k] = anyOpen; });
             renderSide();
           });
         }
         if (ca) {
-                  var allC = ['text', 'count', 'photo', 'tasks', 'clock'].every(function (k) { return sideCol[k]; });
+                  var allC = ['text', 'count', 'photo', 'tasks', 'clock', 'notes'].every(function (k) { return sideCol[k]; });
                   ca.setAttribute('aria-label', allC ? 'Expand all' : 'Collapse all');
                   ca.title = allC ? 'Expand all' : 'Collapse all';
                   ca.innerHTML = allC ? ico('<path d="M7 9l5-5 5 5M7 15l5 5 5-5"/>') : ico('<path d="M7 5l5 5 5-5M7 19l5-5 5 5"/>');
@@ -1089,7 +1099,7 @@ html:has(body.side-open) { overflow: hidden !important; }
       list = Array.isArray(d) ? d : (d && d.widgets);
       if (!Array.isArray(list) || !list.length) { tkToast('No widgets found'); return false; }
       list.forEach(function (x) {
-        if (!x || typeof x !== 'object' || ['text', 'count', 'photo', 'tasks', 'clock'].indexOf(x.type) < 0) return;
+        if (!x || typeof x !== 'object' || ['text', 'count', 'photo', 'tasks', 'clock', 'notes'].indexOf(x.type) < 0) return;
         if (x.type === 'count' && (!x.units || typeof x.units !== 'object')) return;
         x.id = nid++; x.appWidgetId = 0;
         if (x.type === 'photo') { x.photos = []; x.idx = 0; x.last = Date.now(); }
@@ -1167,7 +1177,7 @@ html:has(body.side-open) { overflow: hidden !important; }
     s.classList.toggle('open', o); v.classList.toggle('open', o);
     document.body.classList.toggle('side-open', o);
     if (!o) sideNew = false;
-        if (o) ['text', 'count', 'photo', 'tasks', 'clock'].forEach(function (k) { sideCol[k] = true; });
+        if (o) ['text', 'count', 'photo', 'tasks', 'clock', 'notes'].forEach(function (k) { sideCol[k] = true; });
     renderSide();
   }
 
@@ -1339,7 +1349,15 @@ html:has(body.side-open) { overflow: hidden !important; }
       if (!n) h += '<div class="tk-r" style="justify-content:' + jc + ';opacity:.6"><span class="tk-t">No tasks yet</span></div>';
       el.innerHTML = '<div class="tk" style="' + st + '">' + h + '</div>';
     }
-    function renderWidgets() {
+    function fillNotes(el, w) {
+          var fam = FONTS[w.font] || FONTS['Instrument Sans'], al = w.align || 'left', h = '';
+          var st = 'font-family:' + fam + ';font-weight:' + w.weight + ';font-size:' + w.size + 'px;color:' + w.color + ';letter-spacing:' + w.spacing + 'px;width:' + (w.width || 260) + 'px;max-width:100%;text-align:' + al + ';' + (w.italic ? 'font-style:italic;' : '');
+          if (w.showTitle && w.label) h += '<div style="font-weight:700;font-size:' + Math.round(w.size * 1.15) + 'px;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(w.label) + '</div>';
+          if (w.sub) h += '<div style="font-size:' + Math.max(9, Math.round(w.size * 0.7)) + 'px;opacity:.55;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(w.sub) + '</div>';
+          h += '<div style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4">' + esc(w.text || ' ') + '</div>';
+          el.innerHTML = '<div style="' + st + '">' + h + '</div>';
+        }
+        function renderWidgets() {
     var host = $('#widgets'); host.textContent = ''; renderSide();
     S.w.filter(function (x) { return x.id === S.sel; }).forEach(function (w) {
       var el = document.createElement('div');
@@ -1353,7 +1371,7 @@ html:has(body.side-open) { overflow: hidden !important; }
         s.fontFamily = FONTS[w.font] || FONTS['Fraunces']; s.fontSize = w.size + 'px'; s.fontWeight = w.weight;
         s.fontStyle = w.italic ? 'italic' : 'normal'; s.color = w.color; s.textAlign = w.align; s.letterSpacing = w.spacing + 'px';
         el.appendChild(t);
-      } else if (w.type === 'tasks') { fillTasks(el, w); } else if (w.type === 'clock') { fillClock(el, w); } else { fill(el, w); }
+      } else if (w.type === 'tasks') { fillTasks(el, w); } else if (w.type === 'clock') { fillClock(el, w); } else if (w.type === 'notes') { fillNotes(el, w); } else { fill(el, w); }
       host.appendChild(el);
     });
     persist();
@@ -1427,7 +1445,7 @@ html:has(body.side-open) { overflow: hidden !important; }
     return out + '</div>';
   }
   function kindsHTML() {
-    var info = { text: ['Text', 'Words only', 'Aa'], count: ['Countdown', 'Live timer, optional title', '88'], photo: ['Photos', 'Slideshow of your pictures', 'Ph'], tasks: ['Tasks', 'Checklist you can tick off', '✓'], clock: ['Clock', 'Digital clock for your home screen', '🕒'] };
+    var info = { text: ['Text', 'Words only', 'Aa'], count: ['Countdown', 'Live timer, optional title', '88'], photo: ['Photos', 'Slideshow of your pictures', 'Ph'], tasks: ['Tasks', 'Checklist you can tick off', '✓'], clock: ['Clock', 'Digital clock for your home screen', '🕒'], notes: ['Notes', 'Paragraphs and short notes', '📝'] };
     return '<div class="kinds" role="group" aria-label="Widget type">' + S.w.map(function (x) {
       return '<button class="kind" data-sel="' + x.id + '" aria-pressed="' + (x.id === S.sel) + '"><span class="ki">' + info[x.type][2] + '</span><span class="kt">' + info[x.type][0] + '</span><span class="ks">' + info[x.type][1] + '</span></button>';
     }).join('') + '</div>';
@@ -1605,7 +1623,14 @@ html:has(body.side-open) { overflow: hidden !important; }
               c += '<div class="f"><label for="c-label">Title text</label><input type="text" id="c-label" data-k="label" value="' + esc(w.label) + '"' + (w.showTitle ? '' : ' disabled') + '></div>';
               c += sh('Time');
               c += '<div class="tg">' + chk('h24', '24-hour time') + chk('showSec', 'Show seconds') + chk('seps', 'Separators') + '</div>';
-            } else if (!cnt) {
+            } else if (w.type === 'notes') {
+                          c += sh('Title');
+                          c += chk('showTitle', 'Show title');
+                          c += '<div class="f"><label for="c-label">Title text</label><input type="text" id="c-label" data-k="label" value="' + esc(w.label) + '"' + (w.showTitle ? '' : ' disabled') + '></div>';
+                          c += '<div class="f"><label for="c-sub">Small line (e.g. Edited 2 min ago)</label><input type="text" id="c-sub" data-k="sub" value="' + esc(w.sub || '') + '"></div>';
+                          c += sh('Notes');
+                          c += '<div class="f"><label for="c-text">Paragraphs or sentences</label><textarea id="c-text" data-k="text" rows="7">' + esc(w.text) + '</textarea></div>';
+                        } else if (!cnt) {
               c += '<div class="f"><label for="c-text">Text</label><textarea id="c-text" data-k="text" rows="3">' + esc(w.text) + '</textarea></div>';
 
       } else {
@@ -1626,7 +1651,7 @@ html:has(body.side-open) { overflow: hidden !important; }
       c += sh('Typeface');
       c += fontSel();
       c += rng('size', cnt ? 'Digit size' : 'Text size', cnt ? 18 : 12, cnt ? 96 : 120, 1, 'px');
-            if (w.type === 'tasks') c += rng('width', 'Width', 140, 420, 1, 'px');
+            if (w.type === 'tasks' || w.type === 'notes') c += rng('width', 'Width', 140, 420, 1, 'px');
       if (!(cnt && w.font === 'seg7')) c += rng('weight', 'Weight', 300, 900, 100, '');
       if (!cnt) c += rng('spacing', 'Letter spacing', -2, 12, 0.5, 'px');
       c += sh('Colour');
@@ -1881,7 +1906,7 @@ html:has(body.side-open) { overflow: hidden !important; }
     if (b.dataset.sel) { S.sel = Number(b.dataset.sel); S.dd = false; S.cp = null; S.dt = false; renderWidgets(); renderPanel(q); return; }
     if (b.dataset.tab) { S.tab = b.dataset.tab; S.dd = false; S.cp = null; S.dt = false; renderPanel(q); return; }
     if (b.dataset.add) {
-      var nw = b.dataset.add === 'text' ? mkText() : b.dataset.add === 'photo' ? mkPhoto() : b.dataset.add === 'tasks' ? mkTasks() : b.dataset.add === 'clock' ? mkClock() : mkCount();
+      var nw = b.dataset.add === 'text' ? mkText() : b.dataset.add === 'photo' ? mkPhoto() : b.dataset.add === 'tasks' ? mkTasks() : b.dataset.add === 'clock' ? mkClock() : b.dataset.add === 'notes' ? mkNotes() : mkCount();
       S.w.push(nw); S.sel = nw.id; S.tab = 'content'; S.dd = false; S.cp = null; S.dt = false; renderWidgets(); renderPanel(); toggleSide(false); return;
     }
     if (b.hasAttribute('data-remove')) {
@@ -1955,7 +1980,7 @@ html:has(body.side-open) { overflow: hidden !important; }
     if (ctx.mode === 'config' && ctx.appWidgetId) {
       var ex = S.w.filter(function (x) { return x.appWidgetId === ctx.appWidgetId; })[0];
       if (!ex) {
-        ex = ctx.type === 'photo' ? mkPhoto() : ctx.type === 'count' ? mkCount() : ctx.type === 'tasks' ? mkTasks() : ctx.type === 'clock' ? mkClock() : mkText();
+        ex = ctx.type === 'photo' ? mkPhoto() : ctx.type === 'count' ? mkCount() : ctx.type === 'tasks' ? mkTasks() : ctx.type === 'clock' ? mkClock() : ctx.type === 'notes' ? mkNotes() : mkText();
         ex.appWidgetId = ctx.appWidgetId; S.w.push(ex);
       }
       S.sel = ex.id;

@@ -48,6 +48,7 @@ object WidgetRenderer {
             "photo" -> drawPhoto(ctx, c, cfg, w, h, d)
                         "tasks" -> drawTasksNew(ctx, c, cfg, w, h, d)
                                     "clock" -> drawClock(ctx, c, cfg, w, h, d)
+                                                "notes" -> drawNotes(ctx, c, cfg, w, h, d)
             else -> drawHint(c, w, h, d)
         }
         return bmp
@@ -124,7 +125,39 @@ object WidgetRenderer {
         c.restore()
     }
 
-    /* ---------------- tasks (full card; geometry shared with the tap zones) ---------------- */
+    /* ---------------- notes ---------------- */
+        private fun drawNotes(ctx: Context, c: Canvas, cfg: WidgetConfig, aw: Int, ah: Int, d: Float) {
+            val size = cfg.int("size", 15) * d
+            val fontName = cfg.str("font", "Instrument Sans")
+            val italic = cfg.bool("italic")
+            val fg = col(cfg.str("color", "#1c1c1c"), Color.BLACK)
+            val pad = cfg.int("pad", 18) * d
+            val body = TextPaint(Paint.ANTI_ALIAS_FLAG)
+            body.typeface = FontLoader.get(ctx, fontName, cfg.int("weight", 500), italic)
+            body.textSize = size
+            body.color = fg
+            body.letterSpacing = (cfg.dbl("spacing", 0.0) * d / size).toFloat()
+            val head = TextPaint(body)
+            head.typeface = FontLoader.get(ctx, fontName, 700, italic)
+            head.textSize = size * 1.15f
+            val sub = TextPaint(body)
+            sub.textSize = size * 0.7f
+            sub.color = alphaOf(fg, 0.55f)
+            val align = when (cfg.str("align", "left")) {
+                "center" -> Layout.Alignment.ALIGN_CENTER
+                "right" -> Layout.Alignment.ALIGN_OPPOSITE
+                else -> Layout.Alignment.ALIGN_NORMAL
+            }
+            val contentW = max(40, (aw - 2 * pad).toInt())
+            fun lay(t: CharSequence, p: TextPaint, maxLines: Int): StaticLayout =
+                StaticLayout.Builder.obtain(t, 0, t.length, p, contentW)
+                    .setAlignment(align).setIncludePad(false)
+                    .setMaxLines(maxLines).setEllipsize(TextUtils.TruncateAt.END).build()
+            val gap = size * 0.35f
+            val title = if (cfg.bool("showTitle", true)) cfg.str("label") else ""
+            val subT = cfg.str("sub")
+            val tl = if (title.isEmpty()) null else lay(title, head, 1)
+            val s
         const val TASK_ROWS = 24
 
         class TaskRow(val index: Int, val task: TaskItem, val top: Float, val h: Float)
