@@ -14,27 +14,27 @@
 <style>
 :root {
   --bg: #ffffff; --surface: #ffffff; --surface2: #f3f3f3; --fg: #1c1c1c; --muted: #6e6e6e;
-  --line: #eeeeee; --accent: #e5484d; --accent-fg: #ffffff;
+  --line: #eeeeee; --accent: #f21c24; --accent-fg: #ffffff;
       --ui: 'Lexend Deca', system-ui, sans-serif;
   --mono: 'Lexend Deca', system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not([data-ui]) {
       --bg: #000000; --surface: #0b0b0b; --surface2: #151515; --fg: #eceef0; --muted: #8a9099;
-      --line: #1f1f1f; --accent: #e5484d; --accent-fg: #ffffff; color-scheme: dark;
+      --line: #1f1f1f; --accent: #f21c24; --accent-fg: #ffffff; color-scheme: dark;
   }
 }
 :root[data-theme="dark"]:not([data-ui]) {
   --bg: #000000; --surface: #0b0b0b; --surface2: #151515; --fg: #eceef0; --muted: #8a9099;
-  --line: #1f1f1f; --accent: #e5484d; --accent-fg: #ffffff; color-scheme: dark;
+  --line: #1f1f1f; --accent: #f21c24; --accent-fg: #ffffff; color-scheme: dark;
 }
 :root[data-ui="dark"] {
   --bg: #000000; --surface: #0b0b0b; --surface2: #151515; --fg: #eceef0; --muted: #8a9099;
-  --line: #1f1f1f; --accent: #e5484d; --accent-fg: #ffffff; color-scheme: dark;
+  --line: #1f1f1f; --accent: #f21c24; --accent-fg: #ffffff; color-scheme: dark;
 }
 :root[data-ui="cream"] {
   --bg: #ffffff; --surface: #ffffff; --surface2: #f3f3f3; --fg: #1c1c1c; --muted: #6e6e6e;
-  --line: #eeeeee; --accent: #e5484d; --accent-fg: #ffffff; color-scheme: light;
+  --line: #eeeeee; --accent: #f21c24; --accent-fg: #ffffff; color-scheme: light;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
@@ -510,7 +510,7 @@ html:has(body.side-open) { overflow: hidden !important; }
 .sd-l .si-t { font-size: 13px; font-weight: 600; }
 .sd-l .si-x, .sd-l .si.on .si-x { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: background 0.15s; }
 .sd-l .si-x:not(:disabled):hover { background: #e5484d; }
-.sd-l .si-p { background: #e5484d; }
+.sd-l .si-p { background: #f21c24; }
 .sd-f { position: sticky; bottom: 0; z-index: 4; width: auto !important; max-width: none; margin: 18px auto 0; padding: 9px 18px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--surface) 90%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 @keyframes sdIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .sd-cat, .sd-new { animation: none; } }
