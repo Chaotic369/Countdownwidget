@@ -618,6 +618,11 @@ body::after { animation: none !important; filter: saturate(1.7) blur(46px) hue-r
 .cr-ov .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
 .cr-ov .cr-h button { background: transparent; color: #ffffff; box-shadow: none; }
 .cr-ov .cr-h button.cr-ok { background: var(--accent); color: var(--accent-fg); }
+/* cropper: one tidy card, ratios on top, actions below */
+.cr-ov .cr-f { margin: 0 12px calc(12px + env(safe-area-inset-bottom, 0px)); padding: 12px; border-radius: 22px; background: rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; gap: 10px; }
+.cr-ov .cr-q { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cr-ov .cr-a { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.cr-ov .cr-q .chip, .cr-ov .cr-a .chip { display: flex; align-items: center; justify-content: center; text-align: center; width: 100%; }
 /* smooth glass buttons */
 :root .sd-iog .sd-io, :root .sd-iog .sd-io:hover, :root .sd-iog .sd-io:active, :root[data-ui="dark"] .sd-iog .sd-io, :root[data-ui="dark"] .sd-iog .sd-io:hover { background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .sd-plus, .sd-c, .sd-ca, .sd-new button, .sd-f { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.45); transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease, color 0.2s ease; }
@@ -1415,7 +1420,7 @@ body::after { animation: none !important; filter: saturate(1.7) blur(46px) hue-r
       ov.innerHTML = '<div class="cr-h"><button type="button" data-cr="cancel">Cancel</button><b>Crop</b><button type="button" class="cr-ok" data-cr="ok">Done</button></div>' +
         '<div class="cr-s"><div class="cr-b"><img class="cr-i" alt="" draggable="false"><div class="cr-r"><i data-h="nw"></i><i data-h="ne"></i><i data-h="sw"></i><i data-h="se"></i></div></div></div>' +
         '<div class="cr-f"><div class="cr-q">' + RS.map(function (x) { return '<button type="button" class="chip" data-crr="' + x[1] + '" aria-pressed="' + (x[1] === 'free') + '">' + x[0] + '</button>'; }).join('') +
-        '<button type="button" class="chip" data-cr="rotl" aria-label="Rotate left">⟲ Left</button><button type="button" class="chip" data-cr="rotr" aria-label="Rotate right">⟳ Right</button>' +
+        '</div><div class="cr-a"><button type="button" class="chip" data-cr="rotl" aria-label="Rotate left">⟲ Left</button><button type="button" class="chip" data-cr="rotr" aria-label="Rotate right">⟳ Rotate</button>' +
                 '<button type="button" class="chip" data-cr="reset">Reset</button></div></div>';
       var img = ov.querySelector('.cr-i'), box = ov.querySelector('.cr-b'), rect = ov.querySelector('.cr-r'), stage = ov.querySelector('.cr-s');
       var st = { x: 0, y: 0, w: 0, h: 0, dw: 0, dh: 0, nw: 0, nh: 0, r: 0 }, drag = null;
