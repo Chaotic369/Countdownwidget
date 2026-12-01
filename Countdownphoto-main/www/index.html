@@ -558,14 +558,15 @@ html:has(body.side-open) { overflow: hidden !important; }
 .sh::after { display: none !important; }
 @media (max-width: 600px) { .sd-l > .sd-cat:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 /* sunset glass ambience */
-body::before { content: ""; position: fixed; inset: -15%; z-index: -1; pointer-events: none; background: radial-gradient(45% 40% at 18% 12%, rgba(255, 140, 60, 0.55), transparent 70%), radial-gradient(50% 45% at 85% 25%, rgba(255, 70, 110, 0.45), transparent 70%), radial-gradient(55% 50% at 70% 88%, rgba(150, 70, 200, 0.45), transparent 70%), radial-gradient(45% 40% at 10% 85%, rgba(255, 190, 90, 0.4), transparent 70%); filter: blur(50px) saturate(1.2); }
-:root[data-ui="dark"] body::before { opacity: 0.55; }
-.sd { background: color-mix(in srgb, var(--bg) 50%, transparent); -webkit-backdrop-filter: blur(30px) saturate(1.4); backdrop-filter: blur(30px) saturate(1.4); }
-.panel { background: color-mix(in srgb, var(--surface) 55%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.3); backdrop-filter: blur(24px) saturate(1.3); }
-.sd-cat, .sd-new { background: rgba(255, 255, 255, 0.5); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4); }
+body::before { content: ""; position: fixed; inset: -15%; z-index: -1; pointer-events: none; background: radial-gradient(45% 40% at 18% 12%, rgba(255, 140, 60, 0.55), transparent 70%), radial-gradient(50% 45% at 85% 25%, rgba(255, 70, 110, 0.45), transparent 70%), radial-gradient(55% 50% at 70% 88%, rgba(150, 70, 200, 0.45), transparent 70%), radial-gradient(45% 40% at 10% 85%, rgba(255, 190, 90, 0.4), transparent 70%); filter: blur(80px) saturate(1.2); }
+:root[data-ui="dark"] body::before { opacity: 0.3; }
+.sd { background: color-mix(in srgb, var(--bg) 65%, transparent); -webkit-backdrop-filter: blur(50px) saturate(1.4); backdrop-filter: blur(50px) saturate(1.4); }
+.panel { background: color-mix(in srgb, var(--surface) 65%, transparent); -webkit-backdrop-filter: blur(40px) saturate(1.3); backdrop-filter: blur(40px) saturate(1.3); }
+.sd-cat, .sd-new { background: rgba(255, 255, 255, 0.5); -webkit-backdrop-filter: blur(36px) saturate(1.4); backdrop-filter: blur(36px) saturate(1.4); }
 .sd-l .si { background: rgba(255, 255, 255, 0.55); }
 .sd-l .si.on { background: rgba(255, 255, 255, 0.8); }
-:root[data-ui="dark"] .sd-cat, :root[data-ui="dark"] .sd-new { background: rgba(255, 255, 255, 0.07); }
+:root[data-ui="dark"] .sd { background: rgba(0, 0, 0, 0.72); }
+:root[data-ui="dark"] .sd-cat, :root[data-ui="dark"] .sd-new { background: rgba(255, 255, 255, 0.05); }
 :root[data-ui="dark"] .sd-cat:hover { background: rgba(255, 255, 255, 0.1); }
 :root[data-ui="dark"] .sd-l .si { background: rgba(255, 255, 255, 0.08); }
 :root[data-ui="dark"] .sd-l .si.on { background: rgba(255, 255, 255, 0.16); }
