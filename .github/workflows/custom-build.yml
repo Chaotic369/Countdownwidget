@@ -34,6 +34,19 @@ jobs:
           gradle-version: "8.9"
           validate-wrappers: false
 
+      - name: Locate Android project root
+        run: |
+          MANIFEST=$(find . -maxdepth 4 -path '*/app/src/main/AndroidManifest.xml' -not -path '*/.git/*' | head -n 1)
+          if [ -z "$MANIFEST" ]; then
+            echo "::error::app/src/main/AndroidManifest.xml not found in this branch."
+            echo "Files currently in repo (depth 3):"
+            find . -maxdepth 3 -not -path '*/.git/*' | sort
+            exit 1
+          fi
+          ANDROID_DIR="${MANIFEST%/app/src/main/AndroidManifest.xml}"
+          echo "Detected ANDROID_DIR=$ANDROID_DIR"
+          echo "ANDROID_DIR=$ANDROID_DIR" >> "$GITHUB_ENV"
+
       - name: Patch app name and version
         env:
           APP_NAME: ${{ github.event.inputs.app_name || 'Vani' }}
@@ -43,13 +56,13 @@ jobs:
           import os, re
           from xml.sax.saxutils import escape
 
+          base = os.environ["ANDROID_DIR"]
           name = os.environ["APP_NAME"].strip() or "Vani"
           ver = os.environ["APP_VERSION"].strip() or "1.0.0"
           nums = (re.findall(r"\d+", ver) + ["0", "0", "0"])[:3]
           code = max(1, int(nums[0]) * 10000 + int(nums[1]) * 100 + int(nums[2]))
 
-          # AndroidManifest.xml: label on the <application> tag
-          mpath = "app/src/main/AndroidManifest.xml"
+          mpath = os.path.join(base, "app/src/main/AndroidManifest.xml")
           with open(mpath, encoding="utf-8") as f:
               m = f.read()
           label = escape(name, {'"': "&quot;"})
@@ -61,8 +74,7 @@ jobs:
           with open(mpath, "w", encoding="utf-8") as f:
               f.write(m)
 
-          # strings.xml: update app_name
-          spath = "app/src/main/res/values/strings.xml"
+          spath = os.path.join(base, "app/src/main/res/values/strings.xml")
           if os.path.exists(spath):
               with open(spath, encoding="utf-8") as f:
                   s = f.read()
@@ -76,9 +88,9 @@ jobs:
               with open(spath, "w", encoding="utf-8") as f:
                   f.write(s)
 
-          # app/build.gradle.kts (or app/build.gradle)
           done = False
-          for gpath in ("app/build.gradle.kts", "app/build.gradle"):
+          for fn in ("app/build.gradle.kts", "app/build.gradle"):
+              gpath = os.path.join(base, fn)
               if not os.path.exists(gpath):
                   continue
               with open(gpath, encoding="utf-8") as f:
@@ -101,21 +113,29 @@ jobs:
               done = True
               break
           if not done:
-              raise SystemExit("No app/build.gradle(.kts) found")
+              raise SystemExit("No app/build.gradle(.kts) found in " + base)
           print("name =", name, "| versionName =", ver, "| versionCode =", code)
           PY
 
       - name: Inject launcher icon
         run: |
+          ICON=""
           if [ -f build-icon.png ]; then
+            ICON="build-icon.png"
+          elif [ -f "$ANDROID_DIR/build-icon.png" ]; then
+            ICON="$ANDROID_DIR/build-icon.png"
+          fi
+
+          if [ -n "$ICON" ]; then
             pip install --quiet pillow
-            python3 - <<'PY'
+            ICON_PATH="$ICON" python3 - <<'PY'
           import os, re
           from PIL import Image, ImageDraw
 
-          res = "app/src/main/res"
+          base = os.environ["ANDROID_DIR"]
+          res = os.path.join(base, "app/src/main/res")
           sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
-          src = Image.open("build-icon.png").convert("RGBA")
+          src = Image.open(os.environ["ICON_PATH"]).convert("RGBA")
           w, h = src.size
           s = min(w, h)
           src = src.crop(((w - s) // 2, (h - s) // 2, (w - s) // 2 + s, (h - s) // 2 + s))
@@ -135,8 +155,7 @@ jobs:
               if os.path.exists(p):
                   os.remove(p)
 
-          # Switch AndroidManifest.xml icon from @drawable/ic_mic to @mipmap/ic_launcher
-          mpath = "app/src/main/AndroidManifest.xml"
+          mpath = os.path.join(base, "app/src/main/AndroidManifest.xml")
           with open(mpath, encoding="utf-8") as f:
               m = f.read()
           pat = re.compile(r'(<application\b[^>]*?android:icon=")[^"]*(")', re.S)
@@ -155,11 +174,12 @@ jobs:
           fi
 
       - name: Build debug APK
+        working-directory: ${{ env.ANDROID_DIR }}
         run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ${{ github.event.inputs.app_name || 'Vani' }}
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.ANDROID_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
